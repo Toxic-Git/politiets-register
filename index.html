@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Politiets Personaleregister</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --navy-light: #112240;
+    --navy-mid: #1a3260;
+    --gold: #c9a84c;
+    --gold-light: #e8c96e;
+    --gold-dim: #7a6330;
+    --text: #e8eaf0;
+    --text-muted: #8899bb;
+    --text-dim: #556688;
+    --border: rgba(201,168,76,0.18);
+    --border-bright: rgba(201,168,76,0.45);
+    --surface: rgba(17,34,64,0.7);
+    --surface-hover: rgba(26,50,96,0.6);
+    --danger: #c0392b;
+    --danger-light: #e74c3c;
+    --success: #1e8449;
+    --success-light: #27ae60;
+    --warning: #d68910;
+    --font: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+    --radius: 6px;
+    --radius-lg: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(201,168,76,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(10,22,40,0.8) 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  .header {
+    background: rgba(10,22,40,0.95);
+    border-bottom: 1px solid var(--border-bright);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .badge-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .header-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    margin-top: 1px;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--navy);
+    border-color: var(--gold);
+  }
+  .btn-primary:hover { background: var(--gold-light); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border-color: var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--border-bright); color: var(--text); background: var(--surface-hover); }
+  .btn-danger {
+    background: transparent;
+    color: var(--danger-light);
+    border-color: rgba(192,57,43,0.3);
+  }
+  .btn-danger:hover { background: rgba(192,57,43,0.12); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-icon { padding: 7px; }
+
+  /* SETUP SCREEN */
+  .setup-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .setup-card {
+    background: var(--navy-light);
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 480px;
+  }
+  .setup-logo { text-align: center; margin-bottom: 2rem; }
+  .setup-title { font-size: 20px; font-weight: 600; color: var(--gold); margin-bottom: 6px; }
+  .setup-sub { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; display: block; margin-bottom: 6px; }
+  .form-input {
+    width: 100%; padding: 10px 12px;
+    background: rgba(10,22,40,0.7);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text); font-family: var(--mono); font-size: 13px;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus { outline: none; border-color: var(--gold); }
+  .form-hint { font-size: 11px; color: var(--text-dim); margin-top: 5px; line-height: 1.5; }
+  .form-hint a { color: var(--gold); text-decoration: none; }
+  .form-hint a:hover { text-decoration: underline; }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 1400px; margin: 0 auto; padding: 1.5rem 2rem; }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 1.5rem; flex-wrap: wrap;
+  }
+  .search-wrap { flex: 1; min-width: 200px; position: relative; }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); opacity: 0.4; font-size: 14px; }
+  .search-input {
+    width: 100%; padding: 9px 12px 9px 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text); font-family: var(--font); font-size: 13px;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { outline: none; border-color: var(--border-bright); }
+  .search-input::placeholder { color: var(--text-dim); }
+  .filter-select {
+    padding: 9px 12px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    color: var(--text); font-family: var(--font); font-size: 13px;
+    cursor: pointer;
+  }
+  .filter-select:focus { outline: none; border-color: var(--border-bright); }
+  option { background: #112240; }
+
+  /* STATS */
+  .stats-row { display: flex; gap: 12px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    min-width: 120px;
+  }
+  .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat-value { font-size: 22px; font-weight: 600; color: var(--gold); margin-top: 2px; font-family: var(--mono); }
+
+  /* PERSONNEL GRID */
+  .personnel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .person-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: border-color 0.15s, transform 0.1s;
+    cursor: pointer;
+  }
+  .person-card:hover { border-color: var(--border-bright); transform: translateY(-1px); }
+  .person-card.inactive { opacity: 0.55; }
+
+  .card-header {
+    padding: 1rem 1rem 0.75rem;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--navy-mid);
+    border: 2px solid var(--border-bright);
+    object-fit: cover;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 600; color: var(--gold);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .card-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .card-badge { font-family: var(--mono); font-size: 11px; color: var(--gold); margin-top: 1px; }
+
+  .card-body { padding: 0.75rem 1rem; }
+  .card-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .card-row:last-child { margin-bottom: 0; }
+  .card-row-icon { font-size: 11px; opacity: 0.6; width: 14px; flex-shrink: 0; }
+
+  .card-footer { padding: 0.6rem 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+
+  .status-badge {
+    font-size: 10px; font-weight: 600; padding: 3px 8px;
+    border-radius: 20px; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .status-aktiv { background: rgba(30,132,73,0.2); color: #52d68a; border: 1px solid rgba(30,132,73,0.3); }
+  .status-inaktiv { background: rgba(88,88,88,0.2); color: #aaa; border: 1px solid rgba(88,88,88,0.3); }
+  .status-orlov { background: rgba(214,137,16,0.2); color: #f0b429; border: 1px solid rgba(214,137,16,0.3); }
+  .status-suspension { background: rgba(192,57,43,0.2); color: #e74c3c; border: 1px solid rgba(192,57,43,0.3); }
+
+  /* MODAL */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(5,12,25,0.85);
+    z-index: 300; display: none; align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--navy-light);
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius-lg);
+    width: 100%; max-width: 540px;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-size: 16px; font-weight: 600; color: var(--gold); }
+  .modal-close { background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; padding: 0 4px; }
+  .modal-close:hover { color: var(--text); }
+  .modal-body { padding: 1.5rem; }
+  .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* PASSWORD MODAL */
+  .pwd-modal-bg {
+    position: fixed; inset: 0; background: rgba(5,12,25,0.85);
+    z-index: 400; display: none; align-items: center; justify-content: center;
+  }
+  .pwd-modal-bg.open { display: flex; }
+  .pwd-modal {
+    background: var(--navy-light);
+    border: 1px solid var(--border-bright);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    width: 100%; max-width: 360px;
+  }
+
+  /* LOG */
+  .log-section { margin-top: 2rem; }
+  .log-title { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.75rem; }
+  .log-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .log-item { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 12px; display: flex; gap: 12px; }
+  .log-item:last-child { border-bottom: none; }
+  .log-time { color: var(--text-dim); font-family: var(--mono); white-space: nowrap; }
+  .log-msg { color: var(--text-muted); }
+  .log-empty { padding: 16px; text-align: center; color: var(--text-dim); font-size: 13px; }
+
+  /* TOAST */
+  .toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 500; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--navy-light); border: 1px solid var(--border-bright);
+    border-radius: var(--radius); padding: 12px 16px;
+    font-size: 13px; color: var(--text); min-width: 240px;
+    animation: slideIn 0.2s ease;
+  }
+  .toast.success { border-color: rgba(30,132,73,0.5); }
+  .toast.error { border-color: rgba(192,57,43,0.5); }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text-dim); }
+  .empty-icon { font-size: 40px; margin-bottom: 1rem; opacity: 0.3; }
+  .empty-text { font-size: 15px; }
+
+  .sync-indicator { font-size: 11px; color: var(--text-dim); font-family: var(--mono); }
+  .sync-indicator.syncing { color: var(--gold); }
+  .sync-indicator.error { color: var(--danger-light); }
+
+  .rank-pill {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    padding: 2px 7px; border-radius: 20px;
+    background: rgba(201,168,76,0.12); color: var(--gold);
+    border: 1px solid rgba(201,168,76,0.25);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 600px) {
+    .header { padding: 0 1rem; }
+    .main { padding: 1rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .stats-row { gap: 8px; }
+  }
+
+  /* Detail view inside modal */
+  .detail-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: var(--navy-mid); border: 2px solid var(--border-bright);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 600; color: var(--gold);
+    margin: 0 auto 1rem; overflow: hidden;
+  }
+  .detail-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .detail-name { text-align: center; font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .detail-rank { text-align: center; color: var(--gold); font-size: 13px; margin-bottom: 1rem; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .detail-field { background: rgba(10,22,40,0.5); border-radius: var(--radius); padding: 10px 12px; }
+  .detail-field-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+  .detail-field-value { font-size: 13px; color: var(--text); font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<!-- SETUP OVERLAY -->
+<div class="setup-overlay" id="setupOverlay">
+  <div class="setup-card">
+    <div class="setup-logo">
+      <svg class="badge-icon" style="width:60px;height:60px;margin:auto;" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="30,4 37,16 51,16 40,25 44,39 30,30 16,39 20,25 9,16 23,16" fill="none" stroke="#c9a84c" stroke-width="2"/>
+        <circle cx="30" cy="27" r="7" fill="none" stroke="#c9a84c" stroke-width="1.5"/>
+        <text x="30" y="52" text-anchor="middle" font-family="IBM Plex Sans,sans-serif" font-size="7" fill="#c9a84c" letter-spacing="1">POLITI</text>
+      </svg>
+    </div>
+    <div class="setup-title" style="text-align:center;">Personaleregister</div>
+    <p class="setup-sub" style="text-align:center;margin-bottom:2rem;">Konfigurer GitHub-forbindelsen for at synkronisere data på tværs af alle brugere.</p>
+
+    <div class="form-group">
+      <label class="form-label">GitHub Personal Access Token</label>
+      <input class="form-input" type="password" id="setupToken" placeholder="ghp_xxxxxxxxxxxx">
+      <p class="form-hint">Kræver <code>repo</code>-scope. <a href="https://github.com/settings/tokens/new" target="_blank">Opret token her</a></p>
+    </div>
+    <div class="form-group">
+      <label class="form-label">GitHub Brugernavn</label>
+      <input class="form-input" type="text" id="setupOwner" placeholder="din-bruger">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Repository navn</label>
+      <input class="form-input" type="text" id="setupRepo" placeholder="politiets-register">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Adgangskode til registret</label>
+      <input class="form-input" type="password" id="setupPassword" placeholder="Vælg en stærk adgangskode">
+      <p class="form-hint">Bruges til at låse skriveadgang i appen. Gemmes kun i din browser.</p>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="setupComplete()">Gem og forbind</button>
+    <p class="form-hint" style="text-align:center;margin-top:1rem;">Token og adgangskode gemmes kun i sessionStorage — aldrig i GitHub.</p>
+  </div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div class="pwd-modal-bg" id="pwdModal">
+  <div class="pwd-modal">
+    <div style="text-align:center;margin-bottom:1.5rem;">
+      <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#c9a84c" stroke-width="1.5" style="margin-bottom:8px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      <div style="font-size:15px;font-weight:600;color:var(--gold);">Administratoradgang</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Indtast adgangskode for at redigere</div>
+    </div>
+    <div class="form-group">
+      <input class="form-input" type="password" id="pwdInput" placeholder="Adgangskode" onkeydown="if(event.key==='Enter')checkPassword()">
+    </div>
+    <div id="pwdError" style="font-size:12px;color:var(--danger-light);margin-bottom:10px;display:none;">Forkert adgangskode.</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closePwdModal()">Annuller</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="checkPassword()">Log ind</button>
+    </div>
+  </div>
+</div>
+
+<!-- PERSON DETAIL MODAL -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="detailModalTitle">Personaleoplysninger</span>
+      <button class="modal-close" onclick="closeDetailModal()">×</button>
+    </div>
+    <div class="modal-body" id="detailModalBody"></div>
+    <div class="modal-footer" id="detailModalFooter"></div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="editModalTitle">Tilføj personale</span>
+      <button class="modal-close" onclick="closeEditModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+      <div class="form-group">
+        <label class="form-label">Fulde navn</label>
+        <input class="form-input" id="fName" placeholder="Fornavn Efternavn">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Rang</label>
+          <select class="form-input filter-select" id="fRank" style="width:100%;">
+            <option>Politiassistent</option>
+            <option>Politibetjent</option>
+            <option>Overbetjent</option>
+            <option>Politiassistent af 1. grad</option>
+            <option>Politiinspektør</option>
+            <option>Vicepolitiinspektør</option>
+            <option>Politikommissær</option>
+            <option>Vicepolitikommissær</option>
+            <option>Politidirektør</option>
+            <option>Rigspolitichef</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tjenestenummer</label>
+          <input class="form-input" id="fBadge" placeholder="PB-0001" style="font-family:var(--mono);">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Afdeling</label>
+          <select class="form-input filter-select" id="fDept" style="width:100%;">
+            <option>Patrulje</option>
+            <option>Efterforskning</option>
+            <option>Special Operations</option>
+            <option>Færdsel</option>
+            <option>Administration</option>
+            <option>Ledelse</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-input filter-select" id="fStatus" style="width:100%;">
+            <option value="aktiv">Aktiv</option>
+            <option value="inaktiv">Inaktiv</option>
+            <option value="orlov">Orlov</option>
+            <option value="suspension">Suspension</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ansættelsesdato</label>
+        <input class="form-input" type="date" id="fDate">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Profilbillede URL <span style="font-weight:400;color:var(--text-dim)">(valgfri)</span></label>
+        <input class="form-input" id="fAvatar" placeholder="https://...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Discord-brugernavn <span style="font-weight:400;color:var(--text-dim)">(valgfri)</span></label>
+        <input class="form-input" id="fDiscord" placeholder="brugernavn#0000">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Noter <span style="font-weight:400;color:var(--text-dim)">(valgfri)</span></label>
+        <textarea class="form-input" id="fNotes" rows="2" placeholder="Fx specialiseringer, advarsler..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Annuller</button>
+      <button class="btn btn-primary" onclick="savePerson()">Gem</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <svg class="badge-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="20,3 25,11 34,11 27,17 30,26 20,20 10,26 13,17 6,11 15,11" fill="none" stroke="#c9a84c" stroke-width="1.5"/>
+      <circle cx="20" cy="18" r="5" fill="none" stroke="#c9a84c" stroke-width="1.2"/>
+    </svg>
+    <div>
+      <div class="header-title">Personaleregister</div>
+      <div class="header-sub">Politiorganisationen</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="sync-indicator" id="syncStatus">●&nbsp;Ikke forbundet</span>
+    <button class="btn btn-ghost btn-sm" onclick="syncData()" title="Synkroniser">↻ Synk</button>
+    <button class="btn btn-ghost btn-sm" onclick="openSettings()" title="Indstillinger">⚙</button>
+    <button class="btn btn-primary btn-sm" onclick="requireAuth(openAddModal)">+ Tilføj</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- Stats -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="stat-label">Total personale</div><div class="stat-value" id="statTotal">—</div></div>
+    <div class="stat-card"><div class="stat-label">Aktive</div><div class="stat-value" id="statActive" style="color:#52d68a;">—</div></div>
+    <div class="stat-card"><div class="stat-label">Inaktive</div><div class="stat-value" id="statInactive" style="color:#aaa;">—</div></div>
+    <div class="stat-card"><div class="stat-label">Orlov</div><div class="stat-value" id="statLeave" style="color:#f0b429;">—</div></div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" id="searchInput" placeholder="Søg navn, tjenestenummer, afdeling..." oninput="renderCards()">
+    </div>
+    <select class="filter-select" id="filterStatus" onchange="renderCards()">
+      <option value="">Alle statusser</option>
+      <option value="aktiv">Aktiv</option>
+      <option value="inaktiv">Inaktiv</option>
+      <option value="orlov">Orlov</option>
+      <option value="suspension">Suspension</option>
+    </select>
+    <select class="filter-select" id="filterDept" onchange="renderCards()">
+      <option value="">Alle afdelinger</option>
+      <option>Patrulje</option>
+      <option>Efterforskning</option>
+      <option>Special Operations</option>
+      <option>Færdsel</option>
+      <option>Administration</option>
+      <option>Ledelse</option>
+    </select>
+    <select class="filter-select" id="sortBy" onchange="renderCards()">
+      <option value="name">Sortér: Navn</option>
+      <option value="rank">Sortér: Rang</option>
+      <option value="date">Sortér: Ansættelsesdato</option>
+      <option value="dept">Sortér: Afdeling</option>
+    </select>
+  </div>
+
+  <!-- Cards -->
+  <div class="personnel-grid" id="personnelGrid"></div>
+
+  <!-- Activity Log -->
+  <div class="log-section">
+    <div class="log-title">Aktivitetslog</div>
+    <div class="log-list" id="activityLog">
+      <div class="log-empty">Ingen aktivitet endnu.</div>
+    </div>
+  </div>
+</main>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+let cfg = {};
+let personnel = [];
+let activityLog = [];
+let authenticated = false;
+let pendingAction = null;
+const FILE_PATH = 'data/personnel.json';
+
+const RANK_ORDER = [
+  'Rigspolitichef','Politidirektør','Vicepolitikommissær','Politikommissær',
+  'Vicepolitiinspektør','Politiinspektør','Politiassistent af 1. grad',
+  'Overbetjent','Politibetjent','Politiassistent'
+];
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+(function init() {
+  const saved = sessionStorage.getItem('pr_cfg');
+  if (saved) {
+    cfg = JSON.parse(saved);
+    document.getElementById('setupOverlay').style.display = 'none';
+    syncData();
+  }
+})();
+
+function setupComplete() {
+  const token = document.getElementById('setupToken').value.trim();
+  const owner = document.getElementById('setupOwner').value.trim();
+  const repo  = document.getElementById('setupRepo').value.trim();
+  const pwd   = document.getElementById('setupPassword').value;
+  if (!token || !owner || !repo || !pwd) { toast('Udfyld alle felter.', 'error'); return; }
+  cfg = { token, owner, repo, pwd };
+  sessionStorage.setItem('pr_cfg', JSON.stringify(cfg));
+  document.getElementById('setupOverlay').style.display = 'none';
+  syncData();
+}
+
+function openSettings() {
+  sessionStorage.removeItem('pr_cfg');
+  location.reload();
+}
+
+// ── GITHUB API ─────────────────────────────────────────────────────────────
+async function ghRequest(method, path, body) {
+  const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`;
+  const res = await fetch(url, {
+    method,
+    headers: {
+      'Authorization': `token ${cfg.token}`,
+      'Content-Type': 'application/json',
+      'Accept': 'application/vnd.github.v3+json'
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || `HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+async function loadFromGitHub() {
+  setSyncStatus('syncing', '↻ Henter...');
+  try {
+    const data = await ghRequest('GET', FILE_PATH);
+    const decoded = JSON.parse(atob(data.content.replace(/\n/g,'')));
+    personnel = decoded.personnel || [];
+    activityLog = decoded.log || [];
+    cfg._sha = data.sha;
+    setSyncStatus('ok', '● Synkroniseret');
+    renderAll();
+  } catch(e) {
+    if (e.message.includes('Not Found') || e.message.includes('404')) {
+      personnel = [];
+      activityLog = [];
+      cfg._sha = null;
+      setSyncStatus('ok', '● Nyt register');
+      renderAll();
+    } else {
+      setSyncStatus('error', '● Fejl: ' + e.message);
+      toast('GitHub-fejl: ' + e.message, 'error');
+    }
+  }
+}
+
+async function saveToGitHub(logEntry) {
+  setSyncStatus('syncing', '↻ Gemmer...');
+  if (logEntry) {
+    activityLog.unshift({ time: new Date().toISOString(), msg: logEntry });
+    if (activityLog.length > 50) activityLog = activityLog.slice(0, 50);
+  }
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify({ personnel, log: activityLog }, null, 2))));
+  const body = { message: logEntry || 'Opdatering', content };
+  if (cfg._sha) body.sha = cfg._sha;
+  try {
+    const res = await ghRequest('PUT', FILE_PATH, body);
+    cfg._sha = res.content.sha;
+    sessionStorage.setItem('pr_cfg', JSON.stringify(cfg));
+    setSyncStatus('ok', '● Gemt');
+    toast('Gemt til GitHub ✓', 'success');
+    renderAll();
+  } catch(e) {
+    setSyncStatus('error', '● Fejl');
+    toast('Kunne ikke gemme: ' + e.message, 'error');
+  }
+}
+
+function syncData() { loadFromGitHub(); }
+
+function setSyncStatus(state, text) {
+  const el = document.getElementById('syncStatus');
+  el.textContent = text;
+  el.className = 'sync-indicator ' + (state === 'syncing' ? 'syncing' : state === 'error' ? 'error' : '');
+}
+
+// ── AUTH ───────────────────────────────────────────────────────────────────
+function requireAuth(action) {
+  if (authenticated) { action(); return; }
+  pendingAction = action;
+  document.getElementById('pwdModal').classList.add('open');
+  setTimeout(() => document.getElementById('pwdInput').focus(), 50);
+}
+
+function checkPassword() {
+  const val = document.getElementById('pwdInput').value;
+  if (val === cfg.pwd) {
+    authenticated = true;
+    document.getElementById('pwdInput').value = '';
+    document.getElementById('pwdError').style.display = 'none';
+    closePwdModal();
+    if (pendingAction) { pendingAction(); pendingAction = null; }
+  } else {
+    document.getElementById('pwdError').style.display = 'block';
+  }
+}
+
+function closePwdModal() {
+  document.getElementById('pwdModal').classList.remove('open');
+  document.getElementById('pwdInput').value = '';
+  document.getElementById('pwdError').style.display = 'none';
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────────────
+function renderAll() {
+  renderStats();
+  renderCards();
+  renderLog();
+}
+
+function renderStats() {
+  document.getElementById('statTotal').textContent = personnel.length;
+  document.getElementById('statActive').textContent = personnel.filter(p => p.status === 'aktiv').length;
+  document.getElementById('statInactive').textContent = personnel.filter(p => p.status === 'inaktiv').length;
+  document.getElementById('statLeave').textContent = personnel.filter(p => p.status === 'orlov').length;
+}
+
+function getFiltered() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const fs = document.getElementById('filterStatus').value;
+  const fd = document.getElementById('filterDept').value;
+  const sort = document.getElementById('sortBy').value;
+
+  let list = personnel.filter(p => {
+    if (fs && p.status !== fs) return false;
+    if (fd && p.dept !== fd) return false;
+    if (q && !`${p.name} ${p.badge} ${p.dept} ${p.rank}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (sort === 'rank') return RANK_ORDER.indexOf(a.rank) - RANK_ORDER.indexOf(b.rank);
+    if (sort === 'date') return new Date(b.date || 0) - new Date(a.date || 0);
+    if (sort === 'dept') return (a.dept || '').localeCompare(b.dept || '');
+    return (a.name || '').localeCompare(b.name || '');
+  });
+  return list;
+}
+
+function initials(name) {
+  return (name || '?').split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+}
+
+function avatarEl(p, size=48) {
+  if (p.avatar) {
+    return `<div class="avatar" style="width:${size}px;height:${size}px;"><img src="${esc(p.avatar)}" alt="" onerror="this.style.display='none'"></div>`;
+  }
+  return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.33)}px;">${initials(p.name)}</div>`;
+}
+
+function statusLabel(s) {
+  const map = { aktiv: 'Aktiv', inaktiv: 'Inaktiv', orlov: 'Orlov', suspension: 'Suspension' };
+  return map[s] || s;
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return isNaN(dt) ? d : dt.toLocaleDateString('da-DK', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderCards() {
+  const list = getFiltered();
+  const grid = document.getElementById('personnelGrid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">👮</div><div class="empty-text">Ingen personale fundet.</div></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(p => `
+    <div class="person-card ${p.status !== 'aktiv' ? 'inactive' : ''}" onclick="openDetail('${p.id}')">
+      <div class="card-header">
+        ${avatarEl(p)}
+        <div style="min-width:0;">
+          <div class="card-name">${esc(p.name)}</div>
+          <div class="card-badge">${esc(p.badge || '—')}</div>
+          <div style="margin-top:4px;"><span class="rank-pill">${esc(p.rank)}</span></div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-row"><span class="card-row-icon">🏢</span>${esc(p.dept || '—')}</div>
+        <div class="card-row"><span class="card-row-icon">📅</span>${formatDate(p.date)}</div>
+        ${p.discord ? `<div class="card-row"><span class="card-row-icon">💬</span>${esc(p.discord)}</div>` : ''}
+      </div>
+      <div class="card-footer">
+        <span class="status-badge status-${p.status}">${statusLabel(p.status)}</span>
+        <div style="display:flex;gap:6px;" onclick="event.stopPropagation()">
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="requireAuth(()=>openEditModal('${p.id}'))" title="Rediger">✏</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="requireAuth(()=>deletePerson('${p.id}'))" title="Slet">✕</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderLog() {
+  const el = document.getElementById('activityLog');
+  if (!activityLog.length) { el.innerHTML = '<div class="log-empty">Ingen aktivitet endnu.</div>'; return; }
+  el.innerHTML = activityLog.slice(0, 20).map(e => {
+    const dt = new Date(e.time);
+    const ts = isNaN(dt) ? '' : dt.toLocaleDateString('da-DK',{day:'2-digit',month:'short'}) + ' ' + dt.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'});
+    return `<div class="log-item"><span class="log-time">${ts}</span><span class="log-msg">${esc(e.msg)}</span></div>`;
+  }).join('');
+}
+
+// ── DETAIL MODAL ───────────────────────────────────────────────────────────
+function openDetail(id) {
+  const p = personnel.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('detailModalTitle').textContent = p.name;
+  const sz = 80;
+  const av = p.avatar
+    ? `<div class="detail-avatar"><img src="${esc(p.avatar)}" alt="" onerror="this.parentElement.textContent='${initials(p.name)}'"></div>`
+    : `<div class="detail-avatar">${initials(p.name)}</div>`;
+  document.getElementById('detailModalBody').innerHTML = `
+    ${av}
+    <div class="detail-name">${esc(p.name)}</div>
+    <div class="detail-rank"><span class="rank-pill">${esc(p.rank)}</span></div>
+    <div class="detail-grid">
+      <div class="detail-field"><div class="detail-field-label">Tjenestenummer</div><div class="detail-field-value">${esc(p.badge||'—')}</div></div>
+      <div class="detail-field"><div class="detail-field-label">Status</div><div class="detail-field-value"><span class="status-badge status-${p.status}">${statusLabel(p.status)}</span></div></div>
+      <div class="detail-field"><div class="detail-field-label">Afdeling</div><div class="detail-field-value">${esc(p.dept||'—')}</div></div>
+      <div class="detail-field"><div class="detail-field-label">Ansættelsesdato</div><div class="detail-field-value">${formatDate(p.date)}</div></div>
+      ${p.discord ? `<div class="detail-field" style="grid-column:1/-1"><div class="detail-field-label">Discord</div><div class="detail-field-value">${esc(p.discord)}</div></div>` : ''}
+      ${p.notes ? `<div class="detail-field" style="grid-column:1/-1"><div class="detail-field-label">Noter</div><div class="detail-field-value" style="font-family:var(--font);white-space:pre-wrap;">${esc(p.notes)}</div></div>` : ''}
+    </div>
+  `;
+  document.getElementById('detailModalFooter').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeDetailModal()">Luk</button>
+    <button class="btn btn-ghost" onclick="requireAuth(()=>{closeDetailModal();openEditModal('${p.id}')})">✏ Rediger</button>
+    <button class="btn btn-danger" onclick="requireAuth(()=>{closeDetailModal();deletePerson('${p.id}')})">Slet</button>
+  `;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function closeDetailModal() { document.getElementById('detailModal').classList.remove('open'); }
+
+// ── ADD/EDIT MODAL ─────────────────────────────────────────────────────────
+function openAddModal() {
+  document.getElementById('editModalTitle').textContent = 'Tilføj personale';
+  document.getElementById('editId').value = '';
+  ['fName','fBadge','fAvatar','fDiscord','fNotes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fRank').value = 'Politiassistent';
+  document.getElementById('fDept').value = 'Patrulje';
+  document.getElementById('fStatus').value = 'aktiv';
+  document.getElementById('fDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('editModal').classList.add('open');
+}
+
+function openEditModal(id) {
+  const p = personnel.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('editModalTitle').textContent = 'Rediger personale';
+  document.getElementById('editId').value = p.id;
+  document.getElementById('fName').value = p.name || '';
+  document.getElementById('fRank').value = p.rank || 'Politiassistent';
+  document.getElementById('fBadge').value = p.badge || '';
+  document.getElementById('fDept').value = p.dept || 'Patrulje';
+  document.getElementById('fStatus').value = p.status || 'aktiv';
+  document.getElementById('fDate').value = p.date || '';
+  document.getElementById('fAvatar').value = p.avatar || '';
+  document.getElementById('fDiscord').value = p.discord || '';
+  document.getElementById('fNotes').value = p.notes || '';
+  document.getElementById('editModal').classList.add('open');
+}
+
+function closeEditModal() { document.getElementById('editModal').classList.remove('open'); }
+
+function savePerson() {
+  const name = document.getElementById('fName').value.trim();
+  if (!name) { toast('Navn er påkrævet.', 'error'); return; }
+  const id = document.getElementById('editId').value;
+  const entry = {
+    id: id || crypto.randomUUID(),
+    name,
+    rank: document.getElementById('fRank').value,
+    badge: document.getElementById('fBadge').value.trim(),
+    dept: document.getElementById('fDept').value,
+    status: document.getElementById('fStatus').value,
+    date: document.getElementById('fDate').value,
+    avatar: document.getElementById('fAvatar').value.trim(),
+    discord: document.getElementById('fDiscord').value.trim(),
+    notes: document.getElementById('fNotes').value.trim()
+  };
+  const logMsg = id
+    ? `Redigerede ${name} (${entry.badge || entry.rank})`
+    : `Tilføjede ${name} (${entry.badge || entry.rank})`;
+  if (id) {
+    const idx = personnel.findIndex(x => x.id === id);
+    if (idx !== -1) personnel[idx] = entry;
+  } else {
+    personnel.push(entry);
+  }
+  closeEditModal();
+  saveToGitHub(logMsg);
+}
+
+function deletePerson(id) {
+  const p = personnel.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm(`Slet ${p.name}? Dette kan ikke fortrydes.`)) return;
+  personnel = personnel.filter(x => x.id !== id);
+  saveToGitHub(`Slettede ${p.name} (${p.badge || p.rank})`);
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+function toast(msg, type='') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ── CLOSE ON BG CLICK ──────────────────────────────────────────────────────
+document.getElementById('detailModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeDetailModal(); });
+document.getElementById('editModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeEditModal(); });
+document.getElementById('pwdModal').addEventListener('click', e => { if(e.target === e.currentTarget) closePwdModal(); });
+</script>
+</body>
+</html>
